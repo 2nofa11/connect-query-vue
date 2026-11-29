@@ -18,8 +18,10 @@ jobs:
 
       - name: Install Vite+
         run: |
+          # Pin the monolithic layout; newer installers default to ~/.local/share/vite-plus
+          export VP_HOME="$HOME/.vite-plus"
           curl -fsSL https://vite.plus | bash
-          echo "$HOME/.vite-plus/bin" >> $GITHUB_PATH
+          echo "$VP_HOME/bin" >> $GITHUB_PATH
 
       - uses: actions/setup-node@v7
         with:
