@@ -116,6 +116,11 @@ vp test
 vp pack
 ```
 
+### Upstream sync & release (automated)
+
+- `.github/workflows/sync-upstream.yml` runs weekly (or manually). When `@connectrpc/connect-query-core` has a new release, it bumps the dependency, the `connect-query-es` submodule and the patch version, then runs `vp run ci`. If CI passes, the PR is merged and published; if not, the PR is left open for manual porting.
+- `.github/workflows/publish.yml` runs on every push to `main`. If the `package.json` version is not on npm yet, it tests, publishes, tags `v<version>` and creates a GitHub Release. To release manually, bump the version in a PR and merge it.
+
 ## Related
 
 - [connectrpc/connect-query-es](https://github.com/connectrpc/connect-query-es) — React adapter (official)
