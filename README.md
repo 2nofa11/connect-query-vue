@@ -50,6 +50,28 @@ const { data, isPending } = useQuery(ElizaService.say, { sentence: "Hello" });
 
 A composable wrapper around `@tanstack/vue-query`'s `useQuery`. Automatically builds the query key and fetcher using `connect-query-core`.
 
+### `useInfiniteQuery(methodSig, input, options)`
+
+A composable wrapper around `@tanstack/vue-query`'s `useInfiniteQuery`, preconfigured with the query key and fetcher for the given method. `pageParamKey` and `getNextPageParam` are required. `pageParamKey` accepts a root key (`"page"`) or a dot-separated path to a nested field (`"query.page"`).
+
+```vue
+<script setup lang="ts">
+import { useInfiniteQuery } from "connect-query-vue";
+import { ListService } from "./gen/list_pb";
+
+const { data, fetchNextPage } = useInfiniteQuery(
+  ListService.list,
+  { query: { page: 1n } },
+  {
+    pageParamKey: "query.page",
+    getNextPageParam: (lastPage) => lastPage.nextPage,
+  },
+);
+</script>
+```
+
+`useSuspenseInfiniteQuery` takes the same arguments (without `skipToken` support).
+
 ### `useTransport()`
 
 Returns the Connect transport provided via `provideTransport()`.
