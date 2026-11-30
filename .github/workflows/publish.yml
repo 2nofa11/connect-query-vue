@@ -54,11 +54,10 @@ jobs:
 
       - name: Install dependencies
         if: steps.version.outputs.published == 'false'
+        # test-utils must be built before `vp install`: pnpm copies the `file:` dependency at install time
         run: |
-          # test-utils is a `file:` dependency, which pnpm copies at install time,
-          # so its dist must be built before `vp install`
           (cd connect-query-es && vp pm ci && vp run test-utils#build)
-          vp install
+          vp install --frozen-lockfile
 
       - name: Test and check
         if: steps.version.outputs.published == 'false'
