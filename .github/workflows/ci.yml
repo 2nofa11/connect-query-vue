@@ -33,7 +33,9 @@ jobs:
 
       - name: Install dependencies
         run: |
-          (cd connect-query-es && vp pm ci)
+          # test-utils is a `file:` dependency, which pnpm copies at install time,
+          # so its dist must be built before `vp install`
+          (cd connect-query-es && vp pm ci && vp run test-utils#build)
           vp install
 
       - name: Test and check
