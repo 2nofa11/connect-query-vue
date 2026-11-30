@@ -45,7 +45,10 @@ jobs:
         run: |
           version=$(node -p "require('./package.json').version")
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          if [ -n "$(vp pm view "connect-query-vue@$version" version 2>/dev/null)" ]; then
+          # The release tag is pushed right after a successful publish. Check it too, because the
+          # registry can lag for a few minutes after a publish and report the version as missing.
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null \
+            || [ -n "$(vp pm view "connect-query-vue@$version" version 2>/dev/null)" ]; then
             echo "published=true" >> "$GITHUB_OUTPUT"
             echo "connect-query-vue@$version is already on npm; nothing to publish."
           else

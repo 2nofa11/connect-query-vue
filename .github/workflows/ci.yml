@@ -81,4 +81,15 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
-        run: gh pr merge --squash --delete-branch "$PR_URL"
+        run: |
+          if gh pr merge --squash --delete-branch "$PR_URL"; then
+            exit 0
+          fi
+          # Another Dependabot PR merged first and touched the same lockfile. Dependabot rebases
+          # conflicting PRs on its own, which re-runs this workflow, so this is not a failure.
+          state=$(gh pr view "$PR_URL" --json mergeStateStatus --jq .mergeStateStatus)
+          if [ "$state" = "DIRTY" ]; then
+            echo "::notice::Merge conflict; waiting for Dependabot to rebase this PR."
+            exit 0
+          fi
+          exit 1
