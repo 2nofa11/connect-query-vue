@@ -37,7 +37,7 @@
     "@tanstack/vue-query": "5.101.2",
     "@types/node": "^26.0.0",
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
-    "@vue/test-utils": "2.4.11",
+    "@vue/test-utils": "2.6.0",
     "bumpp": "^11.0.1",
     "happy-dom": "^21.0.4",
     "test-utils": "file:connect-query-es/packages/test-utils",
