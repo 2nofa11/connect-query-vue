@@ -1,0 +1,84 @@
+name: CI
+
+# Runs the full checks on every pull request. Dependabot PRs are squash-merged once all checks pass.
+# (Auto-merge via `gh pr merge --auto` needs branch protection rules on main, which are not configured,
+# so the merge job waits for the checks itself instead.)
+on:
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  library:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Install Vite+
+        run: |
+          # Pin the monolithic layout; newer installers default to ~/.local/share/vite-plus
+          export VP_HOME="$HOME/.vite-plus"
+          curl -fsSL https://vite.plus | bash
+          echo "$VP_HOME/bin" >> $GITHUB_PATH
+
+      - uses: actions/setup-node@v7
+
+      - name: Install dependencies
+        run: |
+          # test-utils is a `file:` dependency, which pnpm copies at install time,
+          # so its dist must be built before `vp install`
+          (cd connect-query-es && vp pm ci && vp run test-utils#build)
+          vp install
+
+      - name: Test and check
+        run: vp run ci
+
+  example:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: examples/vue/basic
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Vite+
+        working-directory: .
+        run: |
+          export VP_HOME="$HOME/.vite-plus"
+          curl -fsSL https://vite.plus | bash
+          echo "$VP_HOME/bin" >> $GITHUB_PATH
+
+      - uses: actions/setup-node@v7
+
+      - name: Install dependencies
+        run: vp install
+
+      - name: Test
+        run: vp test
+
+      - name: Check
+        run: vp check
+
+  dependabot-merge:
+    needs: [library, example]
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Squash-merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --squash --delete-branch "$PR_URL"
