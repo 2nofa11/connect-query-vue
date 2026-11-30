@@ -73,8 +73,9 @@ jobs:
             pkg.version = `${major}.${minor}.${patch + 1}`;
             fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
           '
+          # test-utils must be built before `vp install`: pnpm copies the `file:` dependency at install time
+          (cd connect-query-es && vp pm ci && vp run test-utils#build)
           vp install --no-frozen-lockfile
-          (cd connect-query-es && vp pm ci)
 
       - name: Test and check
         id: ci
