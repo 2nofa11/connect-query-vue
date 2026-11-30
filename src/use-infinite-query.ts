@@ -5,7 +5,13 @@ import type {
   MessageShape,
 } from "@bufbuild/protobuf";
 import type { ConnectError, Transport } from "@connectrpc/connect";
-import type { ConnectInfiniteQueryOptions, ConnectQueryKey } from "@connectrpc/connect-query-core";
+import type {
+  ConnectInfiniteQueryOptions,
+  ConnectQueryKey,
+  MessageInitWithPageParam,
+  MessagePageParamKey,
+  MessagePageParamValue,
+} from "@connectrpc/connect-query-core";
 import { createInfiniteQueryOptions } from "@connectrpc/connect-query-core";
 import type {
   InfiniteData,
@@ -25,9 +31,9 @@ import { useTransport } from "./use-transport.js";
 export type UseSuspenseInfiniteQueryOptions<
   I extends DescMessage,
   O extends DescMessage,
-  ParamKey extends keyof MessageInitShape<I>,
+  ParamKey extends MessagePageParamKey<MessageInitShape<I>>,
   SelectOutData = MessageShape<O>,
-  SelectOutPageParam = MessageInitShape<I>[ParamKey],
+  SelectOutPageParam = MessagePageParamValue<MessageInitShape<I>, ParamKey>,
 > = Omit<
   Exclude<
     TanStackUseInfiniteQueryOptions<
@@ -35,7 +41,7 @@ export type UseSuspenseInfiniteQueryOptions<
       ConnectError,
       InfiniteData<SelectOutData, SelectOutPageParam>,
       ConnectQueryKey<O>,
-      MessageInitShape<I>[ParamKey]
+      MessagePageParamValue<MessageInitShape<I>, ParamKey>
     >,
     Ref<unknown>
   >,
@@ -54,9 +60,9 @@ export type UseSuspenseInfiniteQueryOptions<
 export type UseInfiniteQueryOptions<
   I extends DescMessage,
   O extends DescMessage,
-  ParamKey extends keyof MessageInitShape<I>,
+  ParamKey extends MessagePageParamKey<MessageInitShape<I>>,
   SelectOutData = MessageShape<O>,
-  SelectOutPageParam = MessageInitShape<I>[ParamKey],
+  SelectOutPageParam = MessagePageParamValue<MessageInitShape<I>, ParamKey>,
 > = Omit<
   Exclude<
     TanStackUseInfiniteQueryOptions<
@@ -64,7 +70,7 @@ export type UseInfiniteQueryOptions<
       ConnectError,
       InfiniteData<SelectOutData, SelectOutPageParam>,
       ConnectQueryKey<O>,
-      MessageInitShape<I>[ParamKey]
+      MessagePageParamValue<MessageInitShape<I>, ParamKey>
     >,
     Ref<unknown>
   >,
@@ -84,7 +90,12 @@ export type UseInfiniteQueryOptions<
  * cannot prove DeepUnwrapRef<ConnectQueryKey<O>> equals ConnectQueryKey<O> for generic O,
  * even though ConnectQueryKey contains no Ref types at runtime.
  */
-function mergeInfiniteQueryOptions<O extends DescMessage, SelectOutData, SelectOutPageParam>(
+function mergeInfiniteQueryOptions<
+  O extends DescMessage,
+  SelectOutData,
+  SelectOutPageParam,
+  PageParam,
+>(
   base: object,
   override: object,
 ): TanStackUseInfiniteQueryOptions<
@@ -92,14 +103,14 @@ function mergeInfiniteQueryOptions<O extends DescMessage, SelectOutData, SelectO
   ConnectError,
   InfiniteData<SelectOutData, SelectOutPageParam>,
   ConnectQueryKey<O>,
-  SelectOutPageParam
+  PageParam
 > {
   return { ...base, ...override } as TanStackUseInfiniteQueryOptions<
     MessageShape<O>,
     ConnectError,
     InfiniteData<SelectOutData, SelectOutPageParam>,
     ConnectQueryKey<O>,
-    SelectOutPageParam
+    PageParam
   >;
 }
 
@@ -109,12 +120,12 @@ function mergeInfiniteQueryOptions<O extends DescMessage, SelectOutData, SelectO
 export function useSuspenseInfiniteQuery<
   I extends DescMessage,
   O extends DescMessage,
-  const ParamKey extends keyof MessageInitShape<I>,
+  const ParamKey extends MessagePageParamKey<MessageInitShape<I>>,
   SelectOutData = MessageShape<O>,
-  SelectOutPageParam = MessageInitShape<I>[ParamKey],
+  SelectOutPageParam = MessagePageParamValue<MessageInitShape<I>, ParamKey>,
 >(
   schema: DescMethodUnary<I, O>,
-  input: MaybeRefOrGetter<MessageInitShape<I> & Required<Pick<MessageInitShape<I>, ParamKey>>>,
+  input: MaybeRefOrGetter<MessageInitWithPageParam<MessageInitShape<I>, ParamKey>>,
   {
     transport,
     pageParamKey,
@@ -133,10 +144,12 @@ export function useSuspenseInfiniteQuery<
     }),
   );
   return tsUseInfiniteQuery(() =>
-    mergeInfiniteQueryOptions<O, SelectOutData, SelectOutPageParam>(
-      baseOptions.value,
-      queryOptions,
-    ),
+    mergeInfiniteQueryOptions<
+      O,
+      SelectOutData,
+      SelectOutPageParam,
+      MessagePageParamValue<MessageInitShape<I>, ParamKey>
+    >(baseOptions.value, queryOptions),
   );
 }
 
@@ -146,14 +159,12 @@ export function useSuspenseInfiniteQuery<
 export function useInfiniteQuery<
   I extends DescMessage,
   O extends DescMessage,
-  const ParamKey extends keyof MessageInitShape<I>,
+  const ParamKey extends MessagePageParamKey<MessageInitShape<I>>,
   SelectOutData = MessageShape<O>,
-  SelectOutPageParam = MessageInitShape<I>[ParamKey],
+  SelectOutPageParam = MessagePageParamValue<MessageInitShape<I>, ParamKey>,
 >(
   schema: DescMethodUnary<I, O>,
-  input: MaybeRefOrGetter<
-    SkipToken | (MessageInitShape<I> & Required<Pick<MessageInitShape<I>, ParamKey>>)
-  >,
+  input: MaybeRefOrGetter<SkipToken | MessageInitWithPageParam<MessageInitShape<I>, ParamKey>>,
   {
     transport,
     pageParamKey,
@@ -170,9 +181,11 @@ export function useInfiniteQuery<
     }),
   );
   return tsUseInfiniteQuery(() =>
-    mergeInfiniteQueryOptions<O, SelectOutData, SelectOutPageParam>(
-      baseOptions.value,
-      queryOptions,
-    ),
+    mergeInfiniteQueryOptions<
+      O,
+      SelectOutData,
+      SelectOutPageParam,
+      MessagePageParamValue<MessageInitShape<I>, ParamKey>
+    >(baseOptions.value, queryOptions),
   );
 }

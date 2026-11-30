@@ -7,7 +7,7 @@ import { defineComponent, ref } from "vue";
 import { describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
 
 import { ListService, ListRequestSchema, ListResponseSchema } from "test-utils/gen/list_pb.js";
-import { mockPaginatedTransport } from "test-utils";
+import { mockNestedPaginatedTransport, mockPaginatedTransport } from "test-utils";
 
 import { useInfiniteQuery, useSuspenseInfiniteQuery } from "./use-infinite-query.js";
 import { useQuery } from "./use-query.js";
@@ -15,6 +15,8 @@ import { wrapper } from "./test/test-wrapper.js";
 
 const methodDescriptor = ListService.method.list;
 const mockedPaginatedTransport = mockPaginatedTransport();
+const nestedMethodDescriptor = ListService.method.nestedList;
+const mockedNestedPaginatedTransport = mockNestedPaginatedTransport();
 
 type Plugins = (Plugin | [Plugin, ...unknown[]])[];
 
@@ -355,8 +357,72 @@ describe("useInfiniteQuery", () => {
     expect(queryClient.getQueryData(manuallyCreatedQueryKey)).toEqual(result.data.value);
   });
 
-  // TODO: requires @connectrpc/connect-query-core to release deep page key support (connectrpc/connect-query-es#572)
-  it.todo("builds nested page input for successive pages");
+  it("builds nested page input for successive pages", async () => {
+    const { plugins, queryClient } = wrapper({}, mockedNestedPaginatedTransport);
+    const { result } = withSetup(
+      () =>
+        useInfiniteQuery(
+          nestedMethodDescriptor,
+          { nested: { page: 1n, preview: true } },
+          {
+            getNextPageParam: (lastPage) => (lastPage.nested?.page ?? 0n) + 1n,
+            pageParamKey: "nested.page",
+          },
+        ),
+      plugins,
+    );
+
+    await flushPromises();
+
+    expect(result.isSuccess.value).toBe(true);
+    expect(result.data.value?.pageParams).toEqual([1n]);
+    expect(result.data.value?.pages.map((page) => page.nested?.page)).toEqual([1n]);
+
+    await result.fetchNextPage();
+    await flushPromises();
+    await result.fetchNextPage();
+    await flushPromises();
+
+    expect(result.data.value?.pageParams).toEqual([1n, 2n, 3n]);
+    expect(result.data.value?.pages.map((page) => page.nested?.page)).toEqual([1n, 2n, 3n]);
+
+    const manuallyCreatedQueryKey = createConnectQueryKey({
+      schema: nestedMethodDescriptor,
+      transport: mockedNestedPaginatedTransport,
+      cardinality: "infinite",
+      pageParamKey: "nested.page",
+      input: { nested: { page: 1n, preview: true } },
+    });
+    expect(queryClient.getQueryData(manuallyCreatedQueryKey)).toEqual(result.data.value);
+  });
+
+  it("infers the nested page param type", () => {
+    const { plugins } = wrapper({}, mockedNestedPaginatedTransport);
+    withSetup(
+      () =>
+        useInfiniteQuery(nestedMethodDescriptor, skipToken, {
+          getNextPageParam: (lastPage, _allPages, lastPageParam) => {
+            expectTypeOf(lastPageParam).toEqualTypeOf<bigint | undefined>();
+            return (lastPage.nested?.page ?? 0n) + 1n;
+          },
+          pageParamKey: "nested.page",
+        }),
+      plugins,
+    );
+  });
+
+  it("rejects unknown nested page param keys", () => {
+    const { plugins } = wrapper({}, mockedNestedPaginatedTransport);
+    withSetup(
+      () =>
+        useInfiniteQuery(nestedMethodDescriptor, skipToken, {
+          getNextPageParam: () => 1n,
+          // @ts-expect-error "nested.unknown" is not a valid page param key
+          pageParamKey: "nested.unknown",
+        }),
+      plugins,
+    );
+  });
 
   it("can accept a reactive input", async () => {
     const { plugins, queryClient } = wrapper({}, mockedPaginatedTransport);

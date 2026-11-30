@@ -16,7 +16,8 @@ export default defineConfig({
   run: {
     tasks: {
       "build:test-utils": {
-        command: "vp pm run build --workspace=packages/test-utils",
+        // Unset VP_RUN so the nested `vp run` resolves connect-query-es as its own workspace
+        command: "env -u VP_RUN -u VP_RUN_IPC_NAME vp run test-utils#build",
         cwd: "connect-query-es",
         cache: true,
       },

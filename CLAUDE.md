@@ -26,6 +26,7 @@ Global CLI wrapping Vite, Vitest, tsdown, Oxlint, Oxfmt. Run `vp help` or `vp <c
 
 - [ ] `vp install` before starting
 - [ ] `vp check` and `vp test` before finishing
+
 <!--VITE PLUS END-->
 
 # Submodule: connect-query-es

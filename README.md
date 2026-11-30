@@ -50,6 +50,28 @@ const { data, isPending } = useQuery(ElizaService.say, { sentence: "Hello" });
 
 A composable wrapper around `@tanstack/vue-query`'s `useQuery`. Automatically builds the query key and fetcher using `connect-query-core`.
 
+### `useInfiniteQuery(methodSig, input, options)`
+
+A composable wrapper around `@tanstack/vue-query`'s `useInfiniteQuery`, preconfigured with the query key and fetcher for the given method. `pageParamKey` and `getNextPageParam` are required. `pageParamKey` accepts a root key (`"page"`) or a dot-separated path to a nested field (`"query.page"`).
+
+```vue
+<script setup lang="ts">
+import { useInfiniteQuery } from "connect-query-vue";
+import { ListService } from "./gen/list_pb";
+
+const { data, fetchNextPage } = useInfiniteQuery(
+  ListService.list,
+  { query: { page: 1n } },
+  {
+    pageParamKey: "query.page",
+    getNextPageParam: (lastPage) => lastPage.nextPage,
+  },
+);
+</script>
+```
+
+`useSuspenseInfiniteQuery` takes the same arguments (without `skipToken` support).
+
 ### `useTransport()`
 
 Returns the Connect transport provided via `provideTransport()`.
@@ -93,6 +115,11 @@ vp test
 # Build
 vp pack
 ```
+
+### Upstream sync & release (automated)
+
+- `.github/workflows/sync-upstream.yml` runs weekly (or manually). When `@connectrpc/connect-query-core` has a new release, it bumps the dependency, the `connect-query-es` submodule and the patch version, then runs `vp run ci`. If CI passes, the PR is merged and published; if not, the PR is left open for manual porting.
+- `.github/workflows/publish.yml` runs on every push to `main`. If the `package.json` version is not on npm yet, it tests, publishes, tags `v<version>` and creates a GitHub Release. To release manually, bump the version in a PR and merge it.
 
 ## Related
 

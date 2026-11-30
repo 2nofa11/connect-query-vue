@@ -1,6 +1,6 @@
 {
   "name": "connect-query-vue",
-  "version": "0.0.8",
+  "version": "0.0.9",
   "description": "Vue adapter for connect-query-core, bringing Connect RPC support to @tanstack/vue-query",
   "homepage": "https://github.com/2nofa11/connect-query-vue#readme",
   "bugs": {
@@ -29,7 +29,7 @@
     "prepublishOnly": "vp pack"
   },
   "dependencies": {
-    "@connectrpc/connect-query-core": "2.2.0"
+    "@connectrpc/connect-query-core": "2.3.1"
   },
   "devDependencies": {
     "@bufbuild/protobuf": "2.11.0",
@@ -43,7 +43,6 @@
     "test-utils": "file:connect-query-es/packages/test-utils",
     "typescript": "^6.0.2",
     "vite-plus": "latest",
-    "vitest": "npm:@voidzero-dev/vite-plus-test@latest",
     "vue": "3.5.39"
   },
   "peerDependencies": {
@@ -52,11 +51,13 @@
     "@tanstack/vue-query": ">=5.62.0",
     "vue": ">=3.3.0"
   },
+  "engines": {
+    "node": ">=22"
+  },
   "packageManager": "pnpm@10.32.1",
   "pnpm": {
     "overrides": {
-      "vite": "npm:@voidzero-dev/vite-plus-core@latest",
-      "vitest": "npm:@voidzero-dev/vite-plus-test@latest"
+      "vite": "npm:@voidzero-dev/vite-plus-core@latest"
     }
   }
 }

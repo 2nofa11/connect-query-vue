@@ -1,41 +1,86 @@
 name: Publish to npm
 
+# Publishes whenever package.json on main carries a version that is not on npm yet,
+# then tags the commit and creates a GitHub Release.
+# - push to main: releases after a version bump is merged
+# - workflow_dispatch: used by sync-upstream.yml (pushes made with GITHUB_TOKEN don't trigger workflows)
+# - tag push: manual fallback
 on:
   push:
+    branches:
+      - main
     tags:
       - "v*"
+  workflow_dispatch:
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       id-token: write
     steps:
       - uses: actions/checkout@v7
         with:
           submodules: recursive
+          fetch-depth: 0
 
       - name: Install Vite+
         run: |
+          # Pin the monolithic layout; newer installers default to ~/.local/share/vite-plus
+          export VP_HOME="$HOME/.vite-plus"
           curl -fsSL https://vite.plus | bash
-          echo "$HOME/.vite-plus/bin" >> $GITHUB_PATH
+          echo "$VP_HOME/bin" >> $GITHUB_PATH
 
       - uses: actions/setup-node@v7
         with:
           registry-url: https://registry.npmjs.org
 
-      - name: Build test-utils
-        run: cd connect-query-es && npm ci && npm run build --workspace=packages/test-utils
+      - name: Check whether this version is already published
+        id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ -n "$(vp pm view "connect-query-vue@$version" version 2>/dev/null)" ]; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+            echo "connect-query-vue@$version is already on npm; nothing to publish."
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Install dependencies
-        run: vp install
+        if: steps.version.outputs.published == 'false'
+        run: |
+          (cd connect-query-es && vp pm ci)
+          vp install
 
-      - name: Test
-        run: vp test
+      - name: Test and check
+        if: steps.version.outputs.published == 'false'
+        run: vp run ci
 
       - name: Build
+        if: steps.version.outputs.published == 'false'
         run: vp pack
 
       - name: Publish
+        if: steps.version.outputs.published == 'false'
         run: npm publish --provenance
+
+      - name: Tag and create GitHub Release
+        if: steps.version.outputs.published == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ steps.version.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # -f: a tag left behind by a failed earlier attempt is moved to the commit actually published
+          git tag -f "$TAG" "$GITHUB_SHA"
+          git push -f origin "refs/tags/$TAG"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "$TAG" --generate-notes --verify-tag
+          fi
