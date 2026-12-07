@@ -38,7 +38,7 @@
     "@types/node": "^26.0.0",
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
     "@vue/test-utils": "2.6.0",
-    "bumpp": "^11.0.1",
+    "bumpp": "^12.3.0",
     "happy-dom": "^21.0.4",
     "test-utils": "file:connect-query-es/packages/test-utils",
     "typescript": "^6.0.2",
