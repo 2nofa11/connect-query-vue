@@ -41,7 +41,7 @@
     "bumpp": "^12.3.0",
     "happy-dom": "^21.0.4",
     "test-utils": "file:connect-query-es/packages/test-utils",
-    "typescript": "^6.0.2",
+    "typescript": "^7.0.2",
     "vite-plus": "latest",
     "vue": "3.5.39"
   },
