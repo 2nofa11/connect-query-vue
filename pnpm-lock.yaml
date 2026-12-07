@@ -13,14 +13,14 @@ importers:
     dependencies:
       '@connectrpc/connect-query-core':
         specifier: 2.3.1
-        version: 2.3.1(@bufbuild/protobuf@2.11.0)(@connectrpc/connect@2.1.1(@bufbuild/protobuf@2.11.0))(@tanstack/query-core@5.108.4)
+        version: 2.3.1(@bufbuild/protobuf@2.11.0)(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.11.0))(@tanstack/query-core@5.108.4)
     devDependencies:
       '@bufbuild/protobuf':
         specifier: 2.11.0
         version: 2.11.0
       '@connectrpc/connect':
-        specifier: 2.1.1
-        version: 2.1.1(@bufbuild/protobuf@2.11.0)
+        specifier: 2.3.0
+        version: 2.3.0(@bufbuild/protobuf@2.11.0)
       '@tanstack/vue-query':
         specifier: 5.108.4
         version: 5.108.4(vue@3.5.39(typescript@6.0.3))
@@ -96,8 +96,8 @@ packages:
       '@connectrpc/connect': ^2.0.1
       '@tanstack/query-core': '>=5.62.0'
 
-  '@connectrpc/connect@2.1.1':
-    resolution: {integrity: sha512-JzhkaTvM73m2K1URT6tv53k2RwngSmCXLZJgK580qNQOXRzZRR/BCMfZw3h+90JpnG6XksP5bYT+cz0rpUzUWQ==}
+  '@connectrpc/connect@2.3.0':
+    resolution: {integrity: sha512-rjAn8L9KbAZrkwiB8m1qzDsLs74hkYmwwM2iSWuxTPVOTRm/EZw31smKbQqPU50AXqJC5eKKpEnA6Uf/swQOgQ==}
     peerDependencies:
       '@bufbuild/protobuf': ^2.7.0
 
@@ -1296,13 +1296,13 @@ snapshots:
 
   '@bufbuild/protobuf@2.11.0': {}
 
-  '@connectrpc/connect-query-core@2.3.1(@bufbuild/protobuf@2.11.0)(@connectrpc/connect@2.1.1(@bufbuild/protobuf@2.11.0))(@tanstack/query-core@5.108.4)':
+  '@connectrpc/connect-query-core@2.3.1(@bufbuild/protobuf@2.11.0)(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.11.0))(@tanstack/query-core@5.108.4)':
     dependencies:
       '@bufbuild/protobuf': 2.11.0
-      '@connectrpc/connect': 2.1.1(@bufbuild/protobuf@2.11.0)
+      '@connectrpc/connect': 2.3.0(@bufbuild/protobuf@2.11.0)
       '@tanstack/query-core': 5.108.4
 
-  '@connectrpc/connect@2.1.1(@bufbuild/protobuf@2.11.0)':
+  '@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.11.0)':
     dependencies:
       '@bufbuild/protobuf': 2.11.0
 
